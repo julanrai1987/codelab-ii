@@ -1,1 +1,16 @@
+# IDE and tool folders
 .vscode/
+.vs/
+.playwright-mcp/
+*.user
+
+#Data Driven App folders
+.env
+Data Driven App/obj/
+Data Driven App/dll/
+Data Driven App/bin/*.exe
+Data Driven App/bin/*.dll
+Data Driven App/bin/*.exp
+Data Driven App/bin/*.lib
+Data Driven App/bin/*.pdb
+Data Driven App/bin/cmake/
