@@ -15,6 +15,9 @@ void ofApp::setup() {
     ofSetWindowTitle("Country Facts");
     ofBackground(24, 28, 36);
     logoImage.load("images/logo.png");
+    titleFont.load("fonts/segoeuib.ttf", 19, true, true);
+    bodyFont.load("fonts/segoeui.ttf", 12, true, true);
+    labelFont.load("fonts/segoeui.ttf", 10, true, true);
     updateLayout();
 
 #ifdef TARGET_WIN32
@@ -37,17 +40,17 @@ void ofApp::draw() {
     const float cardWidth = ofGetWidth() - (marginX * 2.0f);
     const float inputWidth = searchButtonRect.x - marginX - 12.0f;
 
-    // Header with app logo
+    // Header with optional app logo
     float titleX = marginX;
     if (logoImage.isAllocated()) {
         ofSetColor(255);
-        logoImage.draw(marginX, 58, 32, 32);
-        titleX += 42.0f;
+        logoImage.draw(marginX, 54, 34, 34);
+        titleX += 44.0f;
     }
     ofSetColor(240, 244, 250);
-    ofDrawBitmapString("COUNTRY FACTS", titleX, 78);
+    drawText(titleFont, "COUNTRY FACTS", titleX, 80);
     ofSetColor(160, 170, 185);
-    ofDrawBitmapString("Type a country name and press ENTER or click Search", marginX, 103);
+    drawText(labelFont, "Type a country name and press ENTER or click Search", marginX, 106);
 
     // Search input box
     ofSetColor(40, 46, 58);
@@ -61,7 +64,7 @@ void ofApp::draw() {
     bool showCursor = !showAboutModal && (static_cast<int>(ofGetElapsedTimef() * 2.0f) % 2) == 0;
     std::string displayInput = searchInput + (showCursor ? "|" : "");
     ofSetColor(255);
-    ofDrawBitmapString(displayInput, marginX + 16, 155);
+    drawText(bodyFont, displayInput, marginX + 16, 156);
 
     // Action buttons
     drawButton(searchButtonRect, "Search", ofColor(62, 124, 214));
@@ -75,27 +78,28 @@ void ofApp::draw() {
 
     if (!hasSearched) {
         ofSetColor(160, 170, 185);
-        ofDrawBitmapString("Try searching for Japan, Brazil, or New Zealand.", marginX + 24, cardY + 50);
+        drawText(bodyFont, "Try searching for Japan, Brazil, or New Zealand.", marginX + 24, cardY + 52);
     } else if (currentCountry.isValid) {
         ofSetColor(110, 210, 160);
-        ofDrawBitmapString("Country: " + currentCountry.countryName, marginX + 24, cardY + 50);
+        drawText(titleFont, currentCountry.countryName, marginX + 24, cardY + 52);
 
         ofSetColor(235);
-        ofDrawBitmapString("Capital City:  " + currentCountry.capitalCity, marginX + 24, cardY + 100);
-        ofDrawBitmapString("Population:    " + formatPopulation(currentCountry.population), marginX + 24, cardY + 135);
+        drawText(bodyFont, "Capital City:  " + currentCountry.capitalCity, marginX + 24, cardY + 104);
+        drawText(bodyFont, "Population:    " + formatPopulation(currentCountry.population), marginX + 24, cardY + 140);
 
         std::string currencyDisplay = currentCountry.currencyName;
         if (!currentCountry.currencyCode.empty()) {
             currencyDisplay += " (" + currentCountry.currencyCode + ")";
         }
-        ofDrawBitmapString("Currency:      " + currencyDisplay, marginX + 24, cardY + 170);
+        drawText(bodyFont, "Currency:      " + currencyDisplay, marginX + 24, cardY + 176);
     } else {
         ofSetColor(255, 110, 110);
-        ofDrawBitmapString("Error", marginX + 24, cardY + 50);
+        drawText(titleFont, "Error", marginX + 24, cardY + 52);
         ofSetColor(235, 190, 190);
-        ofDrawBitmapString(currentCountry.errorMessage, marginX + 24, cardY + 90);
+        drawText(bodyFont, currentCountry.errorMessage, marginX + 24, cardY + 94);
     }
 
+    // Draw top menu bar and modal last so they layer above main content
     drawMenuBar();
     if (showAboutModal) {
         drawAboutModal();
@@ -187,10 +191,10 @@ void ofApp::drawButton(const ofRectangle& rect, const std::string& label, const 
     ofSetColor(fillColor);
     ofDrawRectRounded(rect, 6);
 
-    float textX = rect.x + (rect.width - static_cast<float>(label.size()) * 8.0f) * 0.5f;
-    float textY = rect.y + (rect.height + 8.0f) * 0.5f;
+    float textX = rect.x + (rect.width - getTextWidth(bodyFont, label)) * 0.5f;
+    float textY = rect.y + (rect.height + 10.0f) * 0.5f;
     ofSetColor(255);
-    ofDrawBitmapString(label, textX, textY);
+    drawText(bodyFont, label, textX, textY);
 }
 
 void ofApp::drawMenuBar() const {
@@ -215,9 +219,9 @@ void ofApp::drawMenuBar() const {
             ofDrawRectangle(tab);
         }
 
-        float textX = tab.x + (tab.width - static_cast<float>(labels[i].size()) * 8.0f) * 0.5f;
+        float textX = tab.x + (tab.width - getTextWidth(labelFont, labels[i])) * 0.5f;
         ofSetColor(235);
-        ofDrawBitmapString(labels[i], textX, 19);
+        drawText(labelFont, labels[i], textX, 19);
     }
 
     if (activeMenu == ActiveMenu::None) {
@@ -242,7 +246,7 @@ void ofApp::drawMenuBar() const {
         }
 
         ofSetColor(235);
-        ofDrawBitmapString(items[i], itemRect.x + 12.0f, itemY + 19.0f);
+        drawText(labelFont, items[i], itemRect.x + 12.0f, itemY + 19.0f);
     }
 
     ofNoFill();
@@ -252,6 +256,7 @@ void ofApp::drawMenuBar() const {
 }
 
 void ofApp::drawAboutModal() const {
+    // Dimmed backdrop
     ofSetColor(0, 0, 0, 150);
     ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
 
@@ -273,18 +278,19 @@ void ofApp::drawAboutModal() const {
     }
 
     ofSetColor(240);
-    ofDrawBitmapString("About Country Facts", modalX + 20, modalY + 36);
+    drawText(bodyFont, "About Country Facts", modalX + 20, modalY + 36);
     ofSetColor(110, 210, 160);
-    ofDrawBitmapString("Version 1.0.0", modalX + 20, modalY + 62);
+    drawText(labelFont, "Version 1.0.0", modalX + 20, modalY + 62);
     ofSetColor(180, 190, 205);
-    ofDrawBitmapString("CodeLab II - Data Driven App (openFrameworks)", modalX + 20, modalY + 88);
-    ofDrawBitmapString("Data source: REST Countries API v5", modalX + 20, modalY + 112);
+    drawText(labelFont, "CodeLab II - Data Driven App (openFrameworks)", modalX + 20, modalY + 88);
+    drawText(labelFont, "Data source: REST Countries API v5", modalX + 20, modalY + 112);
 
     bool okHovered = aboutCloseRect.inside(static_cast<float>(ofGetMouseX()), static_cast<float>(ofGetMouseY()));
     ofSetColor(okHovered ? ofColor(85, 145, 230) : ofColor(62, 124, 214));
     ofDrawRectRounded(aboutCloseRect, 6);
     ofSetColor(255);
-    ofDrawBitmapString("OK", aboutCloseRect.x + 34, aboutCloseRect.y + 21);
+    float okTextX = aboutCloseRect.x + (aboutCloseRect.width - getTextWidth(labelFont, "OK")) * 0.5f;
+    drawText(labelFont, "OK", okTextX, aboutCloseRect.y + 21);
 }
 
 bool ofApp::handleMenuClick(float x, float y) {
@@ -331,7 +337,7 @@ void ofApp::executeMenuAction(ActiveMenu menu, int itemIndex) {
     } else if (menu == ActiveMenu::Edit) {
         if (itemIndex == 0) {
             std::string pasted = ofGetClipboardString();
-                                                pasted.erase(std::remove(pasted.begin(), pasted.end(), '\n'), pasted.end());
+            pasted.erase(std::remove(pasted.begin(), pasted.end(), '\n'), pasted.end());
             pasted.erase(std::remove(pasted.begin(), pasted.end(), '\r'), pasted.end());
             if (pasted.size() > 48) {
                 pasted.resize(48);
@@ -401,6 +407,21 @@ void ofApp::copyResultToClipboard() const {
     }
 
     ofSetClipboardString(summary);
+}
+
+void ofApp::drawText(const ofTrueTypeFont& font, const std::string& text, float x, float y) const {
+    if (font.isLoaded()) {
+        font.drawString(text, x, y);
+    } else {
+        ofDrawBitmapString(text, x, y);
+    }
+}
+
+float ofApp::getTextWidth(const ofTrueTypeFont& font, const std::string& text) const {
+    if (font.isLoaded()) {
+        return font.stringWidth(text);
+    }
+    return static_cast<float>(text.size()) * 8.0f;
 }
 
 std::string ofApp::formatPopulation(long long population) const {

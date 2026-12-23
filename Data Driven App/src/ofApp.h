@@ -21,6 +21,9 @@ private:
     CountryApiHandler apiHandler;
     CountryData currentCountry;
     ofImage logoImage;
+    ofTrueTypeFont titleFont;
+    ofTrueTypeFont bodyFont;
+    ofTrueTypeFont labelFont;
     std::string searchInput = "";
     bool hasSearched = false;
 
@@ -45,5 +48,12 @@ private:
     void performSearch();
     void resetSearch();
     void copyResultToClipboard() const;
+
+    // Draws text using a loaded TrueType font with bitmap fallback
+    void drawText(const ofTrueTypeFont& font, const std::string& text, float x, float y) const;
+
+    // Measures text width for centering labels
+    float getTextWidth(const ofTrueTypeFont& font, const std::string& text) const;
+
     std::string formatPopulation(long long population) const;
 };
