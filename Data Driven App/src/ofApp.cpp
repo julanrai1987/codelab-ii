@@ -1,5 +1,8 @@
 #include "ofApp.h"
 #include <algorithm>
+#ifdef TARGET_WIN32
+#include <windows.h>
+#endif
 
 namespace {
     const float MENU_BAR_HEIGHT = 28.0f;
@@ -11,7 +14,17 @@ namespace {
 void ofApp::setup() {
     ofSetWindowTitle("Country Facts");
     ofBackground(24, 28, 36);
+    logoImage.load("images/logo.png");
     updateLayout();
+
+#ifdef TARGET_WIN32
+    HWND hwnd = ofGetWin32Window();
+    HICON hIcon = LoadIcon(GetModuleHandle(nullptr), MAKEINTRESOURCE(102));
+    if (hwnd && hIcon) {
+        SendMessage(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hIcon));
+        SendMessage(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hIcon));
+    }
+#endif
 }
 
 void ofApp::update() {
@@ -24,9 +37,15 @@ void ofApp::draw() {
     const float cardWidth = ofGetWidth() - (marginX * 2.0f);
     const float inputWidth = searchButtonRect.x - marginX - 12.0f;
 
-    // Header
+    // Header with app logo
+    float titleX = marginX;
+    if (logoImage.isAllocated()) {
+        ofSetColor(255);
+        logoImage.draw(marginX, 58, 32, 32);
+        titleX += 42.0f;
+    }
     ofSetColor(240, 244, 250);
-    ofDrawBitmapString("COUNTRY FACTS", marginX, 78);
+    ofDrawBitmapString("COUNTRY FACTS", titleX, 78);
     ofSetColor(160, 170, 185);
     ofDrawBitmapString("Type a country name and press ENTER or click Search", marginX, 103);
 
@@ -247,6 +266,11 @@ void ofApp::drawAboutModal() const {
     ofSetColor(90, 140, 220);
     ofDrawRectRounded(modalX, modalY, modalWidth, modalHeight, 8);
     ofFill();
+
+    if (logoImage.isAllocated()) {
+        ofSetColor(255);
+        logoImage.draw(modalX + modalWidth - 58, modalY + 20, 38, 38);
+    }
 
     ofSetColor(240);
     ofDrawBitmapString("About Country Facts", modalX + 20, modalY + 36);

@@ -20,6 +20,7 @@ private:
 
     CountryApiHandler apiHandler;
     CountryData currentCountry;
+    ofImage logoImage;
     std::string searchInput = "";
     bool hasSearched = false;
 
