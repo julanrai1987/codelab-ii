@@ -9,6 +9,7 @@ namespace {
     const float MENU_TAB_WIDTH = 56.0f;
     const float DROPDOWN_WIDTH = 164.0f;
     const float DROPDOWN_ITEM_HEIGHT = 28.0f;
+    const float STATUS_BAR_HEIGHT = 26.0f;
 }
 
 void ofApp::setup() {
@@ -44,41 +45,43 @@ void ofApp::draw() {
     float titleX = marginX;
     if (logoImage.isAllocated()) {
         ofSetColor(255);
-        logoImage.draw(marginX, 54, 34, 34);
+        logoImage.draw(marginX, 50, 34, 34);
         titleX += 44.0f;
     }
     ofSetColor(240, 244, 250);
-    drawText(titleFont, "COUNTRY FACTS", titleX, 80);
+    drawText(titleFont, "COUNTRY FACTS", titleX, 76);
     ofSetColor(160, 170, 185);
-    drawText(labelFont, "Type a country name and press ENTER or click Search", marginX, 106);
+    drawText(labelFont, "Type a country name and press ENTER or click Search", marginX, 102);
 
     // Search input box
     ofSetColor(40, 46, 58);
-    ofDrawRectRounded(marginX, 128, inputWidth, 44, 6);
+    ofDrawRectRounded(marginX, 124, inputWidth, 44, 6);
     ofNoFill();
     ofSetColor(90, 140, 220);
-    ofDrawRectRounded(marginX, 128, inputWidth, 44, 6);
+    ofDrawRectRounded(marginX, 124, inputWidth, 44, 6);
     ofFill();
 
     // Blinking cursor every 0.5 seconds
     bool showCursor = !showAboutModal && (static_cast<int>(ofGetElapsedTimef() * 2.0f) % 2) == 0;
     std::string displayInput = searchInput + (showCursor ? "|" : "");
     ofSetColor(255);
-    drawText(bodyFont, displayInput, marginX + 16, 156);
+    drawText(bodyFont, displayInput, marginX + 16, 152);
 
     // Action buttons
     drawButton(searchButtonRect, "Search", ofColor(62, 124, 214));
     drawButton(resetButtonRect, "Reset", ofColor(72, 80, 96));
 
+    drawQuickChips();
+
     // Results / status card
-    const float cardY = 202.0f;
+    const float cardY = 228.0f;
     const float cardHeight = 260.0f;
     ofSetColor(34, 39, 50);
     ofDrawRectRounded(marginX, cardY, cardWidth, cardHeight, 8);
 
     if (!hasSearched) {
         ofSetColor(160, 170, 185);
-        drawText(bodyFont, "Try searching for Japan, Brazil, or New Zealand.", marginX + 24, cardY + 52);
+        drawText(bodyFont, "Try searching for a country above or click a quick-pick chip.", marginX + 24, cardY + 52);
     } else if (currentCountry.isValid) {
         ofSetColor(145, 158, 178);
         drawText(labelFont, "COUNTRY OVERVIEW", marginX + 24, cardY + 34);
@@ -120,6 +123,8 @@ void ofApp::draw() {
         ofSetColor(235, 190, 190);
         drawText(bodyFont, currentCountry.errorMessage, marginX + 24, cardY + 94);
     }
+
+    drawStatusBar();
 
     // Draw top menu bar and modal last so they layer above main content
     drawMenuBar();
@@ -182,14 +187,26 @@ void ofApp::mousePressed(int x, int y, int button) {
 
     if (searchButtonRect.inside(fx, fy)) {
         performSearch();
-    } else if (resetButtonRect.inside(fx, fy)) {
+        return;
+    }
+
+    if (resetButtonRect.inside(fx, fy)) {
         resetSearch();
+        return;
+    }
+
+    for (std::size_t i = 0; i < quickChipRects.size() && i < quickCountries.size(); ++i) {
+        if (quickChipRects[i].inside(fx, fy)) {
+            searchInput = quickCountries[i];
+            performSearch();
+            return;
+        }
     }
 }
 
 void ofApp::updateLayout() {
     const float marginX = 60.0f;
-    const float buttonY = 128.0f;
+    const float buttonY = 124.0f;
     const float buttonWidth = 104.0f;
     const float buttonHeight = 44.0f;
     const float gap = 12.0f;
@@ -197,6 +214,19 @@ void ofApp::updateLayout() {
     float rightEdge = ofGetWidth() - marginX;
     resetButtonRect.set(rightEdge - buttonWidth, buttonY, buttonWidth, buttonHeight);
     searchButtonRect.set(resetButtonRect.x - gap - buttonWidth, buttonY, buttonWidth, buttonHeight);
+
+    quickChipRects.clear();
+    float chipX = marginX + 54.0f;
+    const float chipY = 184.0f;
+    const float chipHeight = 26.0f;
+    for (const std::string& country : quickCountries) {
+        float chipWidth = getTextWidth(labelFont, country) + 22.0f;
+        if (chipX + chipWidth > rightEdge) {
+            break;
+        }
+        quickChipRects.emplace_back(chipX, chipY, chipWidth, chipHeight);
+        chipX += chipWidth + 8.0f;
+    }
 
     float modalWidth = 420.0f;
     float modalHeight = 185.0f;
@@ -241,6 +271,45 @@ void ofApp::drawStatTile(float x, float y, float width, float height,
         ofSetColor(160, 205, 255);
         drawText(labelFont, badge, x + 25.0f, y + 100.0f);
     }
+}
+
+void ofApp::drawQuickChips() const {
+    ofSetColor(145, 158, 178);
+    drawText(labelFont, "Quick:", 60.0f, 201.0f);
+
+    float mx = static_cast<float>(ofGetMouseX());
+    float my = static_cast<float>(ofGetMouseY());
+
+    for (std::size_t i = 0; i < quickChipRects.size() && i < quickCountries.size(); ++i) {
+        const ofRectangle& rect = quickChipRects[i];
+        bool isHovered = !showAboutModal && activeMenu == ActiveMenu::None && rect.inside(mx, my);
+
+        ofSetColor(isHovered ? ofColor(58, 70, 92) : ofColor(40, 46, 58));
+        ofDrawRectRounded(rect, 12);
+        ofNoFill();
+        ofSetColor(isHovered ? ofColor(100, 150, 230) : ofColor(65, 74, 92));
+        ofDrawRectRounded(rect, 12);
+        ofFill();
+
+        ofSetColor(225);
+        drawText(labelFont, quickCountries[i], rect.x + 11.0f, rect.y + 17.0f);
+    }
+}
+
+void ofApp::drawStatusBar() const {
+    float barY = ofGetHeight() - STATUS_BAR_HEIGHT;
+    ofSetColor(32, 37, 48);
+    ofDrawRectangle(0, barY, ofGetWidth(), STATUS_BAR_HEIGHT);
+    ofSetColor(55, 62, 78);
+    ofDrawLine(0, barY, ofGetWidth(), barY);
+
+    ofSetColor(175, 185, 200);
+    drawText(labelFont, statusMessage, 16.0f, barY + 17.0f);
+
+    const std::string apiTag = "REST Countries v5";
+    float tagX = ofGetWidth() - getTextWidth(labelFont, apiTag) - 16.0f;
+    ofSetColor(130, 140, 158);
+    drawText(labelFont, apiTag, tagX, barY + 17.0f);
 }
 
 void ofApp::drawMenuBar() const {
@@ -389,10 +458,12 @@ void ofApp::executeMenuAction(ActiveMenu menu, int itemIndex) {
                 pasted.resize(48);
             }
             searchInput = pasted;
+            statusMessage = "Pasted from clipboard";
         } else if (itemIndex == 1) {
             copyResultToClipboard();
         } else if (itemIndex == 2) {
             searchInput.clear();
+            statusMessage = "Cleared input";
         }
     } else if (menu == ActiveMenu::Help) {
         if (itemIndex == 0) {
@@ -432,8 +503,14 @@ void ofApp::performSearch() {
     flagImage.clear();
     currentCountry = apiHandler.fetchCountry(searchInput);
 
-    if (currentCountry.isValid && !currentCountry.flagUrl.empty()) {
-        flagImage.load(currentCountry.flagUrl);
+    if (currentCountry.isValid) {
+        statusMessage = "Loaded: " + currentCountry.countryName;
+        recordRecentCountry(currentCountry.countryName);
+        if (!currentCountry.flagUrl.empty()) {
+            flagImage.load(currentCountry.flagUrl);
+        }
+    } else {
+        statusMessage = "Error: " + currentCountry.errorMessage;
     }
 }
 
@@ -442,6 +519,18 @@ void ofApp::resetSearch() {
     hasSearched = false;
     flagImage.clear();
     currentCountry = CountryData();
+    statusMessage = "Ready";
+}
+
+void ofApp::recordRecentCountry(const std::string& countryName) {
+    auto existing = std::find(quickCountries.begin(), quickCountries.end(), countryName);
+    if (existing != quickCountries.end()) {
+        quickCountries.erase(existing);
+    }
+    quickCountries.insert(quickCountries.begin(), countryName);
+    if (quickCountries.size() > 4) {
+        quickCountries.resize(4);
+    }
 }
 
 void ofApp::copyResultToClipboard() const {

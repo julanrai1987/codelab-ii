@@ -27,6 +27,9 @@ private:
     ofTrueTypeFont labelFont;
     std::string searchInput = "";
     bool hasSearched = false;
+    std::string statusMessage = "Ready";
+    std::vector<std::string> quickCountries = { "Japan", "Brazil", "New Zealand", "Nepal" };
+    std::vector<ofRectangle> quickChipRects;
 
     ActiveMenu activeMenu = ActiveMenu::None;
     bool showAboutModal = false;
@@ -45,6 +48,9 @@ private:
         const std::string& label, const std::string& value, const std::string& badge = "") const;
     void drawMenuBar() const;
     void drawAboutModal() const;
+    void drawQuickChips() const;
+    void drawStatusBar() const;
+    void recordRecentCountry(const std::string& countryName);
     bool handleMenuClick(float x, float y);
     void executeMenuAction(ActiveMenu menu, int itemIndex);
     std::vector<std::string> getMenuItems(ActiveMenu menu) const;
