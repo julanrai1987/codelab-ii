@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "CountryApiHandler.h"
 #include "CountryData.h"
+#include <vector>
 
 // Main openFrameworks application class for Country Facts
 class ofApp : public ofBaseApp {
@@ -15,26 +16,33 @@ public:
     void mousePressed(int x, int y, int button) override;
 
 private:
+    enum class ActiveMenu { None, File, Edit, Help };
+
     CountryApiHandler apiHandler;
     CountryData currentCountry;
     std::string searchInput = "";
     bool hasSearched = false;
 
+    ActiveMenu activeMenu = ActiveMenu::None;
+    bool showAboutModal = false;
+
     ofRectangle searchButtonRect;
     ofRectangle resetButtonRect;
+    ofRectangle aboutCloseRect;
 
-    // Updates button positions to match the current window width
-    void updateButtonLayout();
+    // Updates button and modal positions to match the current window size
+    void updateLayout();
 
     // Draws a rounded button with hover highlight
     void drawButton(const ofRectangle& rect, const std::string& label, const ofColor& baseColor) const;
-
-    // Triggers an API lookup using the current searchInput
+    void drawMenuBar() const;
+    void drawAboutModal() const;
+    bool handleMenuClick(float x, float y);
+    void executeMenuAction(ActiveMenu menu, int itemIndex);
+    std::vector<std::string> getMenuItems(ActiveMenu menu) const;
+    ofRectangle getMenuTabRect(ActiveMenu menu) const;
     void performSearch();
-
-    // Clears the search input and resets the results card
     void resetSearch();
-
-    // Formats a population integer with thousands separators (e.g. 125,836,021)
+    void copyResultToClipboard() const;
     std::string formatPopulation(long long population) const;
 };
