@@ -9,6 +9,7 @@ struct CountryData {
     long long population = 0;
     std::string currencyName = "N/A";
     std::string currencyCode = "";
+    std::string flagUrl = "";
     bool isValid = false;
     std::string errorMessage = "";
 };

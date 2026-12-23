@@ -173,6 +173,11 @@ CountryData CountryApiHandler::parseResponse(const std::string& jsonBody) {
             result.population = country["population"].get<long long>();
         }
 
+        if (country.contains("flag") && country["flag"].contains("url_png")
+            && country["flag"]["url_png"].is_string()) {
+            result.flagUrl = country["flag"]["url_png"].get<std::string>();
+        }
+
         // In v5, currencies is an array of objects: [{ "code": "CAD", "name": "Canadian dollar" }]
         if (country.contains("currencies") && country["currencies"].is_array()
             && !country["currencies"].empty()) {

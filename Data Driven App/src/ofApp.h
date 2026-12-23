@@ -21,6 +21,7 @@ private:
     CountryApiHandler apiHandler;
     CountryData currentCountry;
     ofImage logoImage;
+    ofImage flagImage;
     ofTrueTypeFont titleFont;
     ofTrueTypeFont bodyFont;
     ofTrueTypeFont labelFont;
@@ -39,6 +40,9 @@ private:
 
     // Draws a rounded button with hover highlight
     void drawButton(const ofRectangle& rect, const std::string& label, const ofColor& baseColor) const;
+
+    void drawStatTile(float x, float y, float width, float height,
+        const std::string& label, const std::string& value, const std::string& badge = "") const;
     void drawMenuBar() const;
     void drawAboutModal() const;
     bool handleMenuClick(float x, float y);

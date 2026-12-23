@@ -72,7 +72,7 @@ void ofApp::draw() {
 
     // Results / status card
     const float cardY = 202.0f;
-    const float cardHeight = 250.0f;
+    const float cardHeight = 260.0f;
     ofSetColor(34, 39, 50);
     ofDrawRectRounded(marginX, cardY, cardWidth, cardHeight, 8);
 
@@ -80,18 +80,40 @@ void ofApp::draw() {
         ofSetColor(160, 170, 185);
         drawText(bodyFont, "Try searching for Japan, Brazil, or New Zealand.", marginX + 24, cardY + 52);
     } else if (currentCountry.isValid) {
+        ofSetColor(145, 158, 178);
+        drawText(labelFont, "COUNTRY OVERVIEW", marginX + 24, cardY + 34);
         ofSetColor(110, 210, 160);
-        drawText(titleFont, currentCountry.countryName, marginX + 24, cardY + 52);
+        drawText(titleFont, currentCountry.countryName, marginX + 24, cardY + 66);
 
-        ofSetColor(235);
-        drawText(bodyFont, "Capital City:  " + currentCountry.capitalCity, marginX + 24, cardY + 104);
-        drawText(bodyFont, "Population:    " + formatPopulation(currentCountry.population), marginX + 24, cardY + 140);
+        if (flagImage.isAllocated()) {
+            const float flagW = 92.0f;
+            const float flagH = 56.0f;
+            const float flagX = marginX + cardWidth - flagW - 24.0f;
+            const float flagY = cardY + 20.0f;
 
-        std::string currencyDisplay = currentCountry.currencyName;
-        if (!currentCountry.currencyCode.empty()) {
-            currencyDisplay += " (" + currentCountry.currencyCode + ")";
+            ofSetColor(255);
+            flagImage.draw(flagX, flagY, flagW, flagH);
+            ofNoFill();
+            ofSetColor(75, 84, 102);
+            ofDrawRectangle(flagX, flagY, flagW, flagH);
+            ofFill();
         }
-        drawText(bodyFont, "Currency:      " + currencyDisplay, marginX + 24, cardY + 176);
+
+        ofSetColor(52, 60, 76);
+        ofDrawLine(marginX + 24, cardY + 92, marginX + cardWidth - 24, cardY + 92);
+
+        const float tileGap = 16.0f;
+        const float innerWidth = cardWidth - 48.0f;
+        const float tileWidth = (innerWidth - tileGap * 2.0f) / 3.0f;
+        const float tileY = cardY + 112.0f;
+        const float tileHeight = 124.0f;
+
+        drawStatTile(marginX + 24.0f, tileY, tileWidth, tileHeight,
+            "CAPITAL CITY", currentCountry.capitalCity);
+        drawStatTile(marginX + 24.0f + tileWidth + tileGap, tileY, tileWidth, tileHeight,
+            "POPULATION", formatPopulation(currentCountry.population));
+        drawStatTile(marginX + 24.0f + (tileWidth + tileGap) * 2.0f, tileY, tileWidth, tileHeight,
+            "CURRENCY", currentCountry.currencyName, currentCountry.currencyCode);
     } else {
         ofSetColor(255, 110, 110);
         drawText(titleFont, "Error", marginX + 24, cardY + 52);
@@ -195,6 +217,30 @@ void ofApp::drawButton(const ofRectangle& rect, const std::string& label, const 
     float textY = rect.y + (rect.height + 10.0f) * 0.5f;
     ofSetColor(255);
     drawText(bodyFont, label, textX, textY);
+}
+
+void ofApp::drawStatTile(float x, float y, float width, float height,
+    const std::string& label, const std::string& value, const std::string& badge) const {
+    ofSetColor(42, 48, 62);
+    ofDrawRectRounded(x, y, width, height, 6);
+
+    // Subtle top accent bar
+    ofSetColor(62, 124, 214);
+    ofDrawRectangle(x, y, width, 3.0f);
+
+    ofSetColor(145, 158, 178);
+    drawText(labelFont, label, x + 16.0f, y + 30.0f);
+
+    ofSetColor(240, 244, 250);
+    drawText(bodyFont, value, x + 16.0f, y + 66.0f);
+
+    if (!badge.empty()) {
+        float badgeWidth = getTextWidth(labelFont, badge) + 18.0f;
+        ofSetColor(55, 76, 112);
+        ofDrawRectRounded(x + 16.0f, y + 84.0f, badgeWidth, 24.0f, 4);
+        ofSetColor(160, 205, 255);
+        drawText(labelFont, badge, x + 25.0f, y + 100.0f);
+    }
 }
 
 void ofApp::drawMenuBar() const {
@@ -383,12 +429,18 @@ ofRectangle ofApp::getMenuTabRect(ActiveMenu menu) const {
 
 void ofApp::performSearch() {
     hasSearched = true;
+    flagImage.clear();
     currentCountry = apiHandler.fetchCountry(searchInput);
+
+    if (currentCountry.isValid && !currentCountry.flagUrl.empty()) {
+        flagImage.load(currentCountry.flagUrl);
+    }
 }
 
 void ofApp::resetSearch() {
     searchInput.clear();
     hasSearched = false;
+    flagImage.clear();
     currentCountry = CountryData();
 }
 
